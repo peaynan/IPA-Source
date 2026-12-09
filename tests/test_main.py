@@ -5,6 +5,7 @@ import contextlib
 import hashlib
 import io
 import json
+import logging
 import os
 from pathlib import Path
 from unittest import TestCase
@@ -50,6 +51,17 @@ class FakeGitHubClient:
 
 
 class MainIntegrationTests(TestCase):
+    def setUp(self):
+        self._logging_disable = logging.root.manager.disable
+        logging.disable(logging.CRITICAL)
+        self._stdout = io.StringIO()
+        self._stdout_context = contextlib.redirect_stdout(self._stdout)
+        self._stdout_context.__enter__()
+
+    def tearDown(self):
+        self._stdout_context.__exit__(None, None, None)
+        logging.disable(self._logging_disable)
+
     def _args(self, directory: Path, config_path: Path):
         return argparse.Namespace(
             config=str(config_path),
