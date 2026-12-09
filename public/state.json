@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "apps": {
+    "liuliuya2333/LiLite": {
+      "bundleIdentifier": "com.liuliuya.PiliNative",
+      "releaseId": 474733508,
+      "releaseTag": "v1.0.69",
+      "assetId": 853921079,
+      "assetName": "LiLite-1.0.69-unsigned.ipa",
+      "sha256": "e8014da1d02f3673f5002d58f5246b4b0cd710e905de827ee841bb992e22b42c",
+      "size": 37302136,
+      "iconSource": "ipa"
+    },
+    "huamurui/zhihu-minus-minus": {
+      "bundleIdentifier": "com.huamurui.ZhihuMinusMinus",
+      "releaseId": 457749184,
+      "releaseTag": "v0.10.1",
+      "assetId": 790433297,
+      "assetName": "zhihu-minus-minus-v0.10.1-unsigned.ipa",
+      "sha256": "a5f8a78eeb5a4ebef918a96f39c6dfabd6236579a42fd3b5949a9673e9928669",
+      "size": 14916202,
+      "iconSource": "ipa"
+    },
+    "czy0729/Bangumi": {
+      "bundleIdentifier": "tv.bangumi.czy0729",
+      "releaseId": 466340977,
+      "releaseTag": "8.42.4",
+      "assetId": 824191649,
+      "assetName": "bangumi_v8.42.4.ipa",
+      "sha256": "86cf59dcc8d82f3ce5a4fc9448c01ef35f2116d9847a87445832f08d9d18a336",
+      "size": 30154735,
+      "iconSource": "ipa"
+    },
+    "EhPanda-Team/EhPanda": {
+      "bundleIdentifier": "app.ehpanda",
+      "releaseId": 463125898,
+      "releaseTag": "3.1.0",
+      "assetId": 811944314,
+      "assetName": "EhPanda-AltStore.ipa",
+      "sha256": "5fac78fcb991b0f33651fd1fdaa33b3b2500c3fb8a2adefce4e55f8565178957",
+      "size": 21045449,
+      "iconSource": "ipa"
+    },
+    "raoxwup/haka_comic": {
+      "bundleIdentifier": "com.github.raoxwup.hakacomic",
+      "releaseId": 471975286,
+      "releaseTag": "1.2.9",
+      "assetId": 844529711,
+      "assetName": "no-codesign-ios-v1.2.9.ipa",
+      "sha256": "08a72187d8012f981909ce2528ca497616499658d8d363c328ed3ad2cbd37982",
+      "size": 12838828,
+      "iconSource": "github-repository"
+    },
+    "jiangtian616/JHenTai": {
+      "bundleIdentifier": "top.jtmonster.jhentai",
+      "releaseId": 422018172,
+      "releaseTag": "v8.0.18",
+      "assetId": 694536780,
+      "assetName": "JHenTai_8.0.18+344.ipa",
+      "sha256": "9da792f811e7a201adc96d281b5610915c1c9e28adc47d13a9bfef46cc4cc181",
+      "size": 13027008,
+      "iconSource": "ipa"
+    },
+    "youshen2/MeloX": {
+      "bundleIdentifier": "moye.MeloX",
+      "releaseId": 470310459,
+      "releaseTag": "v1.6.0",
+      "assetId": 836633403,
+      "assetName": "MeloX-iOS-no-watch-unsigned.ipa",
+      "sha256": "cb554b1d13b1c0b34eefb7db00e0ddea47e56a8e1e090224c16391dd92e296ac",
+      "size": 29832862,
+      "iconSource": "ipa"
+    },
+    "June6699/dart_simple_live": {
+      "bundleIdentifier": "com.xycz.simple-live",
+      "releaseId": 462232461,
+      "releaseTag": "v1.13.4",
+      "assetId": 808618185,
+      "assetName": "ios_no_sign.ipa",
+      "sha256": "3845b1a451e8f240428a58e9766c918c01c25bda5c6ab8a5c15d7451887879b8",
+      "size": 31996317,
+      "iconSource": "ipa"
+    },
+    "Starfallan/PiliNara": {
+      "bundleIdentifier": "com.example.pilinara",
+      "releaseId": 474718778,
+      "releaseTag": "2.2.1",
+      "assetId": 853873721,
+      "assetName": "PiliNara_ios_2.2.1+6286.ipa",
+      "sha256": "1f237392d987d599e013705c26f1208c22ab2f9b9b9e76a9dceac76482ea91a1",
+      "size": 26751816,
+      "iconSource": "ipa"
+    },
+    "Nyasami/Ksign": {
+      "bundleIdentifier": "nya.asami.ksign",
+      "releaseId": 328587629,
+      "releaseTag": "v1.6",
+      "assetId": 428820567,
+      "assetName": "Ksign.ipa",
+      "sha256": "57fbab135bdcd584faf095099f0913df634ce17081bc164ce82f3d91e3978483",
+      "size": 16394645,
+      "iconSource": "ipa"
+    }
+  }
+}

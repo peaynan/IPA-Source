@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local downloads and temporary files
+.cache/
+.tmp/
+*.ipa
+*.ipa.part
+*.mobileprovision
+tests/.tmp/
+ksign/
+compat/.build/
+compat/.swiftpm/
+.acl-recovery/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

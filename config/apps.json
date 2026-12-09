@@ -1,0 +1,74 @@
+{
+  "apps": [
+    {
+      "name": "轻哩 LiLite",
+      "repository": "https://github.com/liuliuya2333/LiLite",
+      "enabled": true,
+      "category": "entertainment",
+      "tintColor": "3F8DF5"
+    },
+    {
+      "name": "知乎--",
+      "repository": "https://github.com/huamurui/zhihu-minus-minus",
+      "enabled": true,
+      "category": "social",
+      "tintColor": "1772F6"
+    },
+    {
+      "name": "Bangumi 番组计划",
+      "repository": "https://github.com/czy0729/Bangumi",
+      "enabled": true,
+      "category": "entertainment",
+      "tintColor": "F09199"
+    },
+    {
+      "name": "EhPanda",
+      "repository": "https://github.com/EhPanda-Team/EhPanda",
+      "enabled": true,
+      "category": "other",
+      "tintColor": "8E8E93"
+    },
+    {
+      "name": "哗咔漫画 HaKa Comic",
+      "repository": "https://github.com/raoxwup/haka_comic",
+      "enabled": true,
+      "category": "other",
+      "tintColor": "FF6B6B"
+    },
+    {
+      "name": "JHenTai",
+      "repository": "https://github.com/jiangtian616/JHenTai",
+      "enabled": true,
+      "category": "other",
+      "tintColor": "4A4A4A"
+    },
+    {
+      "name": "MeloX",
+      "repository": "https://github.com/youshen2/MeloX",
+      "enabled": true,
+      "category": "entertainment",
+      "tintColor": "E8433A"
+    },
+    {
+      "name": "Simple Live",
+      "repository": "https://github.com/June6699/dart_simple_live",
+      "enabled": true,
+      "category": "entertainment",
+      "tintColor": "FF5C8A"
+    },
+    {
+      "name": "PiliNara",
+      "repository": "https://github.com/Starfallan/PiliNara",
+      "enabled": true,
+      "category": "entertainment",
+      "tintColor": "FB7299"
+    },
+    {
+      "name": "Ksign",
+      "repository": "https://github.com/Nyasami/Ksign",
+      "enabled": true,
+      "category": "utilities",
+      "tintColor": "3C94FC"
+    }
+  ]
+}

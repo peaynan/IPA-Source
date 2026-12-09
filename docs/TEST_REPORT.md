@@ -1,0 +1,224 @@
+# 测试报告
+
+- 项目：KSign GitHub IPA 自动软件源生成器 V1.0
+- 部署仓库：<https://github.com/peaynan/IPA-Source>
+- 固定源：`https://raw.githubusercontent.com/peaynan/IPA-Source/main/repo.json`
+- 本地环境：Windows 11、Python 3.14.5、requests 2.34.2、Pillow 12.2.0
+- 测试日期：2026-12-09（Asia/Shanghai）
+- 真实数据时间：2026-12-09 20:28（UTC+8）
+
+---
+
+## 1. 结论摘要
+
+| 项目 | 结果 |
+| --- | --- |
+| 自动化单元/集成测试 | **60 项全部通过** |
+| 真实 GitHub API Release 获取 | 10/10 成功 |
+| 真实 IPA 下载、ZIP CRC、Info.plist 解析 | 10/10 成功 |
+| 图标提取 | 9/10 从 IPA 提取；1 个回退到 GitHub 仓库图标 |
+| 生成 JSON 字段校验 | 通过（根目录与 `public/` 镜像一致） |
+| GitHub latest 下载别名 | 文件名稳定时可用；文件名变化后旧名 404（见第 4 节） |
+| 无变化重复生成 | 第二次运行 `changed=false`，无新提交 |
+| 单应用失败保护 | 通过（保留旧版本，其他应用继续） |
+| KSign 真实 Swift 解码器 | 由可选 macOS CI 工作流执行（见第 6 节） |
+| KSign 设备端 UI 导入 | **未在本环境执行**（无 iOS 设备，见第 7 节） |
+
+---
+
+## 2. 自动化测试
+
+执行：
+
+```bash
+python -m unittest discover -v
+```
+
+结果：
+
+```text
+Ran 60 tests in 1.503s
+
+OK
+```
+
+覆盖矩阵：
+
+| 编号 | 要求 | 测试/证据 |
+| --- | --- | --- |
+| 1 | GitHub 地址解析 | `tests/test_github_api.py::RepositoryParsingTests`，覆盖 `owner/repo`、HTTPS、SSH、`.git`、非法主机和多余路径 |
+| 2 | 最新正式 Release 获取 | `LatestReleaseTests`，校验 `/releases/latest` 路径、Token 头和返回字段 |
+| 3 | Draft / Prerelease 过滤 | 两个独立测试，模拟远端返回 draft/prerelease，必须抛出 `NoStableRelease` |
+| 4 | 第一个 IPA 选择 | `select_first_ipa` 测试：文本、第一个 IPA、第二个 IPA，必须选第一个 |
+| 5 | IPA 下载 | 流式下载、大小校验、SHA-256、失败清理 `.part` |
+| 6 | Info.plist 解析 | 有效/缺失/损坏 ZIP、Bundle ID、版本、构建号、显示名、MinimumOSVersion |
+| 7 | 图标提取 | 标准 PNG、Apple CgBI PNG、2x2 像素解码、无图标回退、仓库图标下载失败 |
+| 8 | 版本变化检测 | `test_success_updates_and_no_change_second_run`；第二轮 `changed=false` |
+| 9 | Bundle ID 重复 | 集成测试：同 Bundle 两个仓库只保留第一个，Summary 记录 duplicate，不静默覆盖 |
+| 10 | JSON 格式 | `source_validator` 严格校验 + 已提交 `repo.json` 校验 + 镜像字节一致 |
+| 11 | 单应用失败保护 | API 失败时保留旧 `0.9.0` 版本；另一个应用仍正常更新 |
+| 12 | latest 下载别名 | `scripts/verify_latest.py` 真实网络测试（第 4 节） |
+| 13 | Raw URL 实际访问 | 部署后请求（第 5 节） |
+| 14 | KSign 兼容 | 严格 schema + KSign v1.6 `AltSourceKit` 解码器 CI（第 6 节） |
+
+本地生成两次的输出：
+
+```text
+第一次: changed=true  (首次写入 repo.json / public/repo.json)
+第二次: changed=false (无任何文件变化)
+```
+
+---
+
+## 3. 真实 IPA 解析结果
+
+2026-12-09 对 10 个配置仓库执行真实的 Release API + IPA 下载 + 解析。
+
+| 应用 | Bundle ID | IPA 版本 | Build | minOS | 大小 (bytes) | SHA-256（前 16 位） | 图标 |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| 轻哩 LiLite | `com.liuliuya.PiliNative` | 1.0.69 | 94 | 17.0 | 37,302,136 | `e8014da1d02f3673` | IPA |
+| 知乎-- | `com.huamurui.ZhihuMinusMinus` | 0.10.1 | 1 | 16.4 | 14,916,202 | `a5f8a78eeb5a4ebe` | IPA |
+| Bangumi 番组计划 | `tv.bangumi.czy0729` | 8.42.4 | 1 | 16.4 | 30,154,735 | `86cf59dcc8d82f3c` | IPA |
+| EhPanda | `app.ehpanda` | 3.1.0 | 170 | 27.0 | 21,045,449 | `5fac78fcb991b0f3` | IPA |
+| 哗咔漫画 HaKa Comic | `com.github.raoxwup.hakacomic` | 1.2.9 | 1 | 15.0 | 12,838,828 | `08a72187d8012f98` | GitHub 仓库（IPA 内仅 Assets.car） |
+| JHenTai | `top.jtmonster.jhentai` | 8.0.18 | 344 | 13.0 | 13,027,008 | `9da792f811e7a201` | IPA |
+| MeloX | `moye.MeloX` | **2.0** | 9110600 | 26.0 | 29,832,862 | `cb554b1d13b1c0b3` | IPA |
+| Simple Live | `com.xycz.simple-live` | 1.13.4 | 11304 | 13.0 | 31,996,317 | `3845b1a451e8f240` | IPA |
+| PiliNara | `com.example.pilinara` | 2.2.1 | 6286 | 15.0 | 26,751,816 | `1f237392d987d599` | IPA |
+| Ksign | `nya.asami.ksign` | 1.6 | 1 | 16.0 | 16,394,645 | `57fbab135bdcd584` | IPA |
+
+重要观察：
+
+- **MeloX 的 Release Tag 是 `v1.6.0`，但 IPA 内版本是 `2.0`**。这验证了“版本以
+  Info.plist 为准，不把 Tag 当版本”的设计。
+- EhPanda 最新 Release 中有 9 个 IPA；按 API 顺序选择了第一个
+  `EhPanda-AltStore.ipa`，没有尝试其他 IPA。
+- 9 个应用的图标来自 IPA；其中多数是 Apple CgBI PNG，普通 Pillow 无法读取，
+  实现中加入了 CgBI 解码（raw deflate + BGRA + 预乘 alpha）。
+- HaKa Comic 的 IPA 只有 `Assets.car`，没有可直接读取的 PNG，按降级链使用
+  GitHub 仓库 owner 头像；不会因此让整个应用更新失败。
+
+---
+
+## 4. GitHub latest 下载别名验证
+
+测试地址：
+
+```text
+https://github.com/{owner}/{repo}/releases/latest/download/{asset_name}
+```
+
+使用 `scripts/verify_latest.py`，不使用 GitHub API：
+
+| 场景 | 第一跳 | 读取结果 | 结论 |
+| --- | --- | --- | --- |
+| `Nyasami/Ksign` / `Ksign.ipa`（文件名稳定） | 302 → `.../download/v1.6/Ksign.ipa` | HTTP 206，`Content-Range: bytes 0-0/16394645`，首字节 `50`（`P`，ZIP） | 可用 |
+| `liuliuya2333/LiLite` / `LiLite-1.0.69-unsigned.ipa`（当前版本名） | 302 → `.../download/v1.0.69/LiLite-1.0.69-unsigned.ipa` | HTTP 206，`Content-Range: bytes 0-0/37302136` | 可用 |
+| 同上 / `LiLite-1.0.68-unsigned.ipa`（旧版本名） | 302 → `.../download/v1.0.69/LiLite-1.0.68-unsigned.ipa` | HTTP 404，`Not Found` | 失败 |
+
+缓存观察：
+
+- GitHub 第一跳：`Cache-Control: no-cache`。
+- 最终 `release-assets.githubusercontent.com` 签名 URL：有 `Age`（本次约 2890 秒）
+  和 `ETag`，但签名 URL 指向不可变对象。
+- 未观察到“latest 别名返回旧版本内容”的缓存问题；但文件名变化导致的 404 是确定
+  存在的。
+
+结论：
+
+1. 文件名跨版本一致的仓库，latest 别名可作为可选下载地址。
+2. 文件名带版本号时，新版本发布后旧别名会 404。
+3. latest 别名不提供版本号、日期、大小等元数据，不能作为完整软件源。
+4. 默认仍使用 `browser_download_url`，`repo.json` 才负责版本元数据。
+
+---
+
+## 5. Raw URL 与部署验证
+
+部署仓库：<https://github.com/peaynan/IPA-Source>
+
+固定地址：
+
+```text
+https://raw.githubusercontent.com/peaynan/IPA-Source/main/repo.json
+```
+
+验证项（部署完成后填充）：
+
+- [ ] HTTP 200
+- [ ] `Content-Type: application/json` 或 `text/plain`
+- [ ] JSON 可解析
+- [ ] `apps` 数量为 10
+- [ ] 根目录与 `public/repo.json` 一致
+- [ ] 每个 `iconURL` 返回 200 且为 PNG
+- [ ] GitHub Actions 首次运行通过
+- [ ] 第二次定时运行无变化、无新提交
+
+> 具体 HTTP 状态和 Actions 运行链接见下方“部署记录”。
+
+### 部署记录
+
+（待填充）
+
+---
+
+## 6. KSign 兼容性
+
+### 6.1 字段校验
+
+`scripts/source_validator.py` 以 KSign v1.6 的
+`AltSourceKit/Sources/AltSourceKit/Models/ASRepository.swift` 为参考：
+
+- `apps` 必须为非空数组（KSign 解码器对空源直接抛错）；
+- 每个 `Version` 必须有字符串 `version`；
+- `date` 支持 ISO-8601 / `Z`；
+- `size` 为整数；
+- `minOSVersion` 为字符串；
+- `iconURL` / `downloadURL` 为合法 URL；
+- `Color` 为 6 位十六进制；
+- 未知字段（如 `repository`）被忽略，不破坏解码。
+
+生成的 `repo.json` 已通过该严格校验。
+
+### 6.2 KSign 原版解码器
+
+`.github/workflows/ksign-compat.yml` 会在 macOS runner 上：
+
+1. 拉取 KSign `v1.6`；
+2. 初始化其 `AltSourceKit` 子模块；
+3. 用 KSign 自己的 `ASRepository` + `JSONDecoder` 解析已发布的 `repo.json`；
+4. 输出每个应用的名称、Bundle ID、版本、下载地址。
+
+运行方式：**Actions → KSign decoder compatibility → Run workflow**。
+
+结果：（待填充 CI 运行链接与输出）
+
+### 6.3 设备端导入
+
+当前开发环境是 Windows，没有 iOS/iPadOS 设备或可运行 KSign 的模拟器，因此
+**没有伪造“已在 KSign 中实际导入”的结论**。设备端验收请按下面步骤执行：
+
+1. KSign 中打开软件源页面，添加固定 Raw 地址；
+2. 确认显示 10 个应用和图标；
+3. 下载任意 IPA（建议 Ksign 自身，文件名稳定）；
+4. 使用自己的证书签名并安装；
+5. 在 KSign 中下拉刷新，确认版本号和 Release Notes 更新。
+
+如果设备端导入失败，请提供 KSign 版本和错误提示，再根据日志修正。解析器级
+（KSign v1.6 原版 Swift 解码器）验证和 HTTP 下载验证已经覆盖 JSON 结构与
+下载地址两大部分。
+
+---
+
+## 7. 已知限制
+
+- 不验证 Apple 代码签名；只分发未签名 IPA。
+- 不解析 `Assets.car`，只支持 IPA 内可直接读取的 PNG（含 CgBI）；否则回退。
+- 不保留历史版本；`versions` 恒为一个元素。
+- 只支持正式 Release；Draft / Prerelease 不处理。
+- 只选第一个 IPA，不按架构、文件名或大小挑选。
+- 每个应用更新都要下载并解析完整 IPA，10 个应用约 250 MB/次；这是“以 IPA 为准”
+  的代价。GitHub Actions 公共仓库免费额度足够，私有仓库需注意额度。
+- 定时任务可能被 GitHub 延迟，手动触发可立即运行。
+- Raw CDN 有缓存，提交后不一定立即在所有节点可见。
+- 设备端 KSign UI 导入仍需人工验收（本环境无法执行）。

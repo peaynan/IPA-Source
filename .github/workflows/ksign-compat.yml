@@ -1,0 +1,33 @@
+name: KSign decoder compatibility
+
+# Manual check that uses KSign v1.6's own AltSourceKit decoder against the
+# published raw repo.json.  This is a parser-level compatibility test; the
+# actual iOS import still needs a device (see docs/TEST_REPORT.md).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ksign-compat
+  cancel-in-progress: true
+
+jobs:
+  decode:
+    runs-on: macos-14
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Fetch KSign v1.6 and its AltSourceKit
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch v1.6 https://github.com/Nyasami/Ksign.git ksign
+          git -C ksign submodule update --init --depth 1 AltSourceKit
+
+      - name: Decode published source with KSign's decoder
+        env:
+          SOURCE_URL: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.ref_name }}/repo.json?compat=${{ github.run_id }}
+        run: swift run --package-path compat KSignCompat "$SOURCE_URL"
