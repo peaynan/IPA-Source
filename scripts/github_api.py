@@ -273,7 +273,7 @@ class GitHubClient:
         response = self._request("GET", url)
         if response.status_code == 404:
             raise RepositoryUnavailable(
-                f"{ref.slug}: repository not found, inaccessible, or has no release"
+                f"{ref.slug}: repository not found, inaccessible, or has no stable release"
             )
         if response.status_code != 200:
             detail = response.text[:300].replace("\n", " ")

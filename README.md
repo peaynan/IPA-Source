@@ -503,6 +503,9 @@ python scripts/verify_latest.py \
 
 **Actions → KSign decoder compatibility → Run workflow**。
 
+最近一次成功运行：[48305123370](https://github.com/peaynan/IPA-Source/actions/runs/48305123370)，
+输出 `KSign decoder OK ... apps=10`，10 个应用全部解码成功。
+
 这是 KSign **真实 Swift 解码模型**级别的验证（不是重新写一遍 JSON Schema），
 但不替代 iOS 设备上的 UI 导入。设备端导入请按上面的 KSign 步骤执行。
 

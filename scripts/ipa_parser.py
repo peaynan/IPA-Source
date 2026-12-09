@@ -8,6 +8,7 @@ import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+from xml.parsers.expat import ExpatError
 
 from .icon_extractor import IconResult, extract_icon
 
@@ -116,7 +117,7 @@ def _read_info(archive: zipfile.ZipFile, entry: str) -> dict[str, Any]:
     try:
         data = archive.read(entry)
         parsed = plistlib.loads(data)
-    except (OSError, ValueError, plistlib.InvalidFileException) as exc:
+    except (OSError, ValueError, ExpatError, plistlib.InvalidFileException) as exc:
         raise InvalidAppInfo(f"cannot parse {entry}: {exc}") from exc
     if not isinstance(parsed, dict):
         raise InvalidAppInfo(f"{entry} is not a dictionary")

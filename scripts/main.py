@@ -392,7 +392,6 @@ def main(argv: list[str] | None = None) -> int:
         format="%(asctime)s %(levelname)s %(message)s",
         datefmt="%Y-%m-%dT%H:%M:%SZ",
     )
-    logging.Formatter.converter = lambda *_: __import__("time").gmtime()  # type: ignore[method-assign]
     try:
         return run(args)
     except KeyboardInterrupt:
