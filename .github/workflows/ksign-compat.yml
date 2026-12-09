@@ -44,7 +44,8 @@ jobs:
             -o compat/ksign_decode \
             compat/linux/main.swift \
             compat/linux/ASRepository.swift \
-            compat/linux/ColorShim.swift
+            compat/linux/ColorShim.swift \
+            compat/linux/ArraySafe.swift
 
       - name: Decode generated source
         run: ./compat/ksign_decode repo.json
