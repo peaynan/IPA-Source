@@ -22,7 +22,6 @@ VALID_CATEGORIES = {
     "utilities",
 }
 _HEX_COLOR = re.compile(r"^[0-9A-Fa-f]{6}$")
-_HTTPS_URL = re.compile(r"^https://[^\s]+$")
 
 
 class SourceValidationError(ValueError):

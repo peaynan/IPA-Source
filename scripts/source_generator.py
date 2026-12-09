@@ -491,7 +491,7 @@ def publish(
         raise SourceGenerationError(f"generated source failed validation: {exc}") from exc
 
     changed: list[str] = []
-    ensure_static_icons(icons_dir)
+    changed.extend(str(path) for path in ensure_static_icons(icons_dir))
     for filename, content in icons.items():
         path = Path(icons_dir) / filename
         if write_if_changed(path, content):

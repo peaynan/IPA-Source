@@ -479,7 +479,7 @@ python -m unittest discover -v
 11. 单个软件失败保护；
 12. GitHub latest 别名验证（独立脚本）；
 13. Raw URL 实际访问（部署后验证）；
-14. KSign 解码器兼容（macOS CI 手动工作流）。
+14. KSign 解码器兼容（Linux Swift CI，使用 KSign v1.6 原版 `ASRepository` 模型）。
 
 ### 验证 latest 别名
 
@@ -492,13 +492,19 @@ python scripts/verify_latest.py \
 ### KSign 解码器兼容验证
 
 仓库包含 [`compat/`](compat/) 和 [`.github/workflows/ksign-compat.yml`](.github/workflows/ksign-compat.yml)。
-在 macOS runner 上拉取 KSign v1.6 的 `AltSourceKit`，用其**原版 `ASRepository`
-解码器**解析已发布的 `repo.json`：
+工作流在 Ubuntu 24.04 + Swift 6 上：
+
+1. 拉取 KSign v1.6 的 `AltSourceKit/Sources/AltSourceKit/Models/ASRepository.swift`；
+2. 仅移除 `import SwiftUI`，用 [`compat/linux/ColorShim.swift`](compat/linux/ColorShim.swift)
+   提供一个只负责 Codable 解码的 `Color` 替身；
+3. 原样编译 `ASRepository`、`DateParsed`、`OSVersion` 等模型，解析已提交的
+   `repo.json`；
+4. 输出应用数量、Bundle ID、版本和下载地址。
 
 **Actions → KSign decoder compatibility → Run workflow**。
 
-这一步验证的是 KSign 的真实 Swift 解码模型，不替代 iOS 设备上的 UI 导入。
-设备端导入请按上面的 KSign 步骤执行。
+这是 KSign **真实 Swift 解码模型**级别的验证（不是重新写一遍 JSON Schema），
+但不替代 iOS 设备上的 UI 导入。设备端导入请按上面的 KSign 步骤执行。
 
 ---
 
@@ -509,7 +515,7 @@ KSign-IPA-Source/
 ├── .github/
 │   └── workflows/
 │       ├── update.yml            # 每 30 分钟 / 手动 / 配置变更
-│       └── ksign-compat.yml      # 手动触发，用 KSign 原版解码器验证
+│       └── ksign-compat.yml      # 手动/兼容代码变更，用 KSign 原版模型验证
 ├── config/
 │   └── apps.json                 # 唯一需要维护的文件
 ├── scripts/

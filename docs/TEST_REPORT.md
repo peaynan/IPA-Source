@@ -21,7 +21,7 @@
 | GitHub latest 下载别名 | 文件名稳定时可用；文件名变化后旧名 404（见第 4 节） |
 | 无变化重复生成 | 第二次运行 `changed=false`，无新提交 |
 | 单应用失败保护 | 通过（保留旧版本，其他应用继续） |
-| KSign 真实 Swift 解码器 | 由可选 macOS CI 工作流执行（见第 6 节） |
+| KSign 真实 Swift 解码器 | **通过**：Linux Swift 6 编译 KSign v1.6 原版 `ASRepository`，解析出 10 个应用 |
 | KSign 设备端 UI 导入 | **未在本环境执行**（无 iOS 设备，见第 7 节） |
 
 ---
@@ -143,22 +143,34 @@ https://github.com/{owner}/{repo}/releases/latest/download/{asset_name}
 https://raw.githubusercontent.com/peaynan/IPA-Source/main/repo.json
 ```
 
-验证项（部署完成后填充）：
+验证项：
 
-- [ ] HTTP 200
-- [ ] `Content-Type: application/json` 或 `text/plain`
-- [ ] JSON 可解析
-- [ ] `apps` 数量为 10
-- [ ] 根目录与 `public/repo.json` 一致
-- [ ] 每个 `iconURL` 返回 200 且为 PNG
-- [ ] GitHub Actions 首次运行通过
-- [ ] 第二次定时运行无变化、无新提交
-
-> 具体 HTTP 状态和 Actions 运行链接见下方“部署记录”。
+- [x] HTTP 200
+- [x] `Content-Type: text/plain; charset=utf-8`（Raw 正常行为，KSign 按字节解析 JSON）
+- [x] JSON 可解析
+- [x] `apps` 数量为 10
+- [x] 根目录与 `public/repo.json` 字节一致
+- [x] 每个 `iconURL` 返回 200 且为 `image/png`
+- [x] 每个 `downloadURL` 返回 200 且为 `application/octet-stream`
+- [x] GitHub Actions 首次运行通过
+- [x] 第二次运行 `changed=false`，提交步骤输出 “No content changes; nothing to commit.”
 
 ### 部署记录
 
-（待填充）
+| 项目 | 结果 |
+| --- | --- |
+| 仓库 | <https://github.com/peaynan/IPA-Source> |
+| 固定源 | <https://raw.githubusercontent.com/peaynan/IPA-Source/main/repo.json> |
+| Raw HTTP | 200，93,111 bytes，`ETag: W/"61140d73e162f540edea72e4cac34e04c95e7cdacd941fa645a2aca6fbc850e6"` |
+| 根/镜像 SHA-256 前缀 | `1c07a13ca5d610fc`（两者相同） |
+| 首次 Actions 运行 | [48302219443](https://github.com/peaynan/IPA-Source/actions/runs/48302219443) — success |
+| 无变化 Actions 运行 | [48304294674](https://github.com/peaynan/IPA-Source/actions/runs/48304294674) — success，`changed=false` |
+| KSign 解码器运行 | [48305123370](https://github.com/peaynan/IPA-Source/actions/runs/48305123370) — success |
+| 源图标 | 200，`image/png`，7,707 bytes |
+| 10 个应用图标 | 全部 200，`image/png` |
+| 10 个 IPA 下载地址 | 全部 200，`application/octet-stream`，大小与 JSON 一致 |
+
+Raw 地址带 `Cache-Control: max-age=300`；刚提交后最多约 5 分钟 CDN 延迟属于正常现象。
 
 ---
 
@@ -182,16 +194,41 @@ https://raw.githubusercontent.com/peaynan/IPA-Source/main/repo.json
 
 ### 6.2 KSign 原版解码器
 
-`.github/workflows/ksign-compat.yml` 会在 macOS runner 上：
+最初尝试了 `macos-latest` runner，但该 runner 在本次会话期间长时间排队（超过 20 分钟），
+因此最终使用更稳定的 Ubuntu + Swift 方案：
 
-1. 拉取 KSign `v1.6`；
-2. 初始化其 `AltSourceKit` 子模块；
-3. 用 KSign 自己的 `ASRepository` + `JSONDecoder` 解析已发布的 `repo.json`；
-4. 输出每个应用的名称、Bundle ID、版本、下载地址。
+`.github/workflows/ksign-compat.yml` 会：
 
-运行方式：**Actions → KSign decoder compatibility → Run workflow**。
+1. 在 Ubuntu 24.04 安装 Swift 6.0；
+2. 从 KSign `v1.6` 拉取**原版**
+   `AltSourceKit/Sources/AltSourceKit/Models/ASRepository.swift`；
+3. 仅移除 `import SwiftUI`，用 `compat/linux/ColorShim.swift` 提供只负责 Codable
+   解码的 `Color` 替身；
+4. 原样编译 `ASRepository`、`DateParsed`、`OSVersion`、`App`、`Version` 等模型；
+5. 用 `JSONDecoder` 解析仓库中的 `repo.json`，输出每个应用的名称、Bundle ID、
+   版本、下载地址。
 
-结果：（待填充 CI 运行链接与输出）
+运行结果（[48305123370](https://github.com/peaynan/IPA-Source/actions/runs/48305123370)）：
+
+```text
+KSign decoder OK
+source=... id=com.peaynan.ksign-ipa-source apps=10
+- LiLite | com.liuliuya.PiliNative | v1.0.69 | https://github.com/...
+- 知乎-- | com.huamurui.ZhihuMinusMinus | v0.10.1 | https://github.com/...
+- Bangumi 番组计划 | tv.bangumi.czy0729 | v8.42.4 | https://github.com/...
+- EhPanda | app.ehpanda | v3.1.0 | https://github.com/...
+- HaKa Comic | com.github.raoxwup.hakacomic | v1.2.9 | https://github.com/...
+- JHenTai | top.jtmonster.jhentai | v8.0.18 | https://github.com/...
+- MeloX | moye.MeloX | v2.0 | https://github.com/...
+- Simple Live | com.xycz.simple-live | v1.13.4 | https://github.com/...
+- PiliNara | com.example.pilinara | v2.2.1 | https://github.com/...
+- Ksign | nya.asami.ksign | v1.6 | https://github.com/...
+```
+
+（Actions 日志中的中文显示为终端 locale 导致的乱码，JSON 本身是 UTF-8，解码成功。）
+
+这一验证使用的是 KSign 的真实 model，而不是另写一个宽松的 JSON 检查器；但它仍然
+不是 KSign iOS App 的完整 UI 流程。
 
 ### 6.3 设备端导入
 
