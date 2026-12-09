@@ -334,7 +334,7 @@ https://raw.githubusercontent.com/<owner>/<repo>/main/public/repo.json
 - 查看 Actions 最近一次 **Validate generated JSON** 是否通过；
 - 如果刚提交，Raw CDN 可能有几十秒缓存，稍等再刷新。
 
-设备端首次导入的验收记录见 [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md)。
+设备端导入的验收清单和已知限制见 [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md)。
 
 ---
 
