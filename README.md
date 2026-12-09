@@ -520,9 +520,10 @@ python scripts/verify_latest.py \
 
 **Actions → KSign decoder compatibility → Run workflow**。
 
-最近一次成功运行：[48308737418](https://github.com/peaynan/IPA-Source/actions/runs/48308737418)，
-输出 `KSign decoder OK ... apps=10`，10 个应用全部解码成功；每个应用还输出
-`changelog=N chars`，直接读取 `versions[0].localizedDescription`，证明 KSign
+最近一次成功运行：[48310429932](https://github.com/peaynan/IPA-Source/actions/runs/48310429932)，
+输出 `KSign decoder OK ... apps=10`，10 个应用全部解码成功；每个应用输出
+`changelog=N chars` 和 `versionDescription=N chars`，分别读取
+`versions[0].localizedDescription` 与应用级 `versionDescription`，证明 KSign
 可以读取更新日志。
 
 这是 KSign **真实 Swift 解码模型**级别的验证（不是重新写一遍 JSON Schema），
