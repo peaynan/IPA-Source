@@ -2,9 +2,10 @@ name: Update KSign source
 
 on:
   schedule:
-    # Temporary diagnostic cadence: verify that GitHub's scheduler is firing
-    # for this new repository before switching back to every 30 minutes.
-    - cron: "*/5 * * * *"
+    # Every 30 minutes (UTC), deliberately offset from :00/:30. GitHub's
+    # scheduler is best-effort and the top of the hour is the most congested;
+    # jobs scheduled there can be delayed or skipped entirely.
+    - cron: "23,53 * * * *"
   workflow_dispatch:
   push:
     branches:

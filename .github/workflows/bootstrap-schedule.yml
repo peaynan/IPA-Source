@@ -1,0 +1,34 @@
+name: Bootstrap scheduled update
+
+# GitHub sometimes does not register a schedule for a brand-new repository
+# until the workflow has been dispatched at least once.  This one-shot helper
+# dispatches "Update KSign source" through the repository GITHUB_TOKEN, which
+# is allowed to create workflow_dispatch runs when actions:write is granted.
+on:
+  push:
+    paths:
+      - ".github/workflows/bootstrap-schedule.yml"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch Update KSign source
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          curl --fail-with-body \
+            --request POST \
+            --header "Accept: application/vnd.github+json" \
+            --header "Authorization: Bearer ${GH_TOKEN}" \
+            --header "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/${REPO}/actions/workflows/update.yml/dispatches" \
+            --data '{"ref":"main"}'
+          echo "Dispatched Update KSign source."
