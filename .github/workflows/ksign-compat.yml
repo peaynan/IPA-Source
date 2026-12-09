@@ -14,6 +14,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ksign-compat
+  cancel-in-progress: true
+
 jobs:
   decode:
     # ubuntu-latest moved to 26.04, which setup-swift@v2 does not support yet.
