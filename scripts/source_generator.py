@@ -320,6 +320,9 @@ def build_app_entry(
         "iconURL": icon_url,
         "subtitle": subtitle,
         "localizedDescription": notes,
+        # AltStore/AltSource-compatible changelog field.  KSign and some
+        # AltStore clients read this in addition to versions[].localizedDescription.
+        "versionDescription": notes,
         "tintColor": tint,
         "category": config.category,
         "versions": [version_object],

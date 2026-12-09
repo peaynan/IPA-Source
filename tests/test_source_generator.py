@@ -132,6 +132,7 @@ class AppBuildTests(TestCase):
             size=100,
         )
         self.assertEqual(app["localizedDescription"], DEFAULT_RELEASE_NOTES)
+        self.assertEqual(app["versionDescription"], DEFAULT_RELEASE_NOTES)
         self.assertEqual(
             app["versions"][0]["localizedDescription"], DEFAULT_RELEASE_NOTES
         )
@@ -150,6 +151,7 @@ class AppBuildTests(TestCase):
         )
         self.assertGreater(len(app["localizedDescription"]), 9000)
         self.assertTrue(app["localizedDescription"].endswith("FINAL-MARKER"))
+        self.assertEqual(app["versionDescription"], app["localizedDescription"])
         self.assertEqual(
             app["versions"][0]["localizedDescription"],
             app["localizedDescription"],

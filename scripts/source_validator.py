@@ -120,8 +120,8 @@ def validate_source(
         for key in ("iconURL", "downloadURL"):
             if not _is_url(app.get(key)):
                 errors.append(f"{prefix}.{key} must be an https URL")
-        for key in ("subtitle", "localizedDescription"):
-            if not _is_nonempty_str(app.get(key)):
+        for key in ("subtitle", "localizedDescription", "versionDescription"):
+            if key in app and not _is_nonempty_str(app.get(key)):
                 errors.append(f"{prefix}.{key} must be a non-empty string when present")
 
         category = app.get("category")

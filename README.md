@@ -327,6 +327,15 @@ https://raw.githubusercontent.com/<owner>/<repo>/main/public/repo.json
 6. 进入软件源，选择应用，点下载；
 7. 下载完成后用你的证书签名并安装。
 
+如果 KSign 没有显示更新日志：
+
+- 进入应用详情页，查看 **What's New / 更新内容** 区域；KSign 1.6 读取的是
+  `versions[0].localizedDescription`；
+- 下拉刷新软件源；如果仍然没有，删除该源再重新添加，以清除客户端缓存；
+- 用浏览器确认 Raw JSON 中该应用的 `versionDescription` 和
+  `versions[0].localizedDescription` 都非空；
+- KSign 的 `versionDescription` 字段也由本项目写入，以兼容读取该字段的客户端版本。
+
 如果 KSign 提示源为空或无法解析：
 
 - 先用浏览器确认 Raw URL 返回 JSON，而不是 404；
@@ -369,6 +378,7 @@ AltStore / SideStore 的常见字段。
   "iconURL": "https://.../public/icons/com.example.app.png",
   "subtitle": "GitHub 最新正式版 · v1.2.3",
   "localizedDescription": "Release Notes...",
+  "versionDescription": "Release Notes...",
   "tintColor": "3C94FC",
   "category": "utilities",
   "versions": [
@@ -396,8 +406,9 @@ AltStore / SideStore 的常见字段。
   与 `versions[0]` 完全一致。
 - `repository` 是未知扩展字段，KSign/AltStore 解码器会忽略；它用于更新失败时把旧
   记录准确映射回配置中的仓库。
-- `versions[].localizedDescription` 直接使用最新正式 Release 的 Body 作为更新日志；
-  `localizedDescription` 也写同一份内容，兼容只读应用级字段的旧客户端。
+- `versions[].localizedDescription` 直接使用最新正式 Release 的 Body 作为更新日志。
+- 同时写入 `versionDescription` 和应用级 `localizedDescription`，兼容 KSign / AltStore
+  不同版本读取更新日志和描述字段的差异。
 - Release Body 来自生成版本时已经获取的 `/releases/latest` 响应，**不会额外请求
   GitHub API**。Markdown 标题、列表、链接、代码块和正文完整保留；仅规范化换行、
   不可见控制字符和 HTML 包裹标签，不设 6000 字截断。

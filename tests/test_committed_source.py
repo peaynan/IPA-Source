@@ -31,6 +31,10 @@ class CommittedSourceTests(TestCase):
             self.assertEqual(app["downloadURL"], version["downloadURL"])
             self.assertEqual(app["size"], version["size"])
             self.assertTrue(app["downloadURL"].lower().endswith(".ipa"))
+            self.assertTrue(app.get("versionDescription"))
+            self.assertEqual(
+                app["versionDescription"], version["localizedDescription"]
+            )
 
     def test_icons_referenced_by_source_exist_locally(self):
         source = json.loads((ROOT / "repo.json").read_text(encoding="utf-8"))

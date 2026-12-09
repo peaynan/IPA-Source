@@ -102,8 +102,9 @@ OK
 
 ### 3.1 更新日志字段验证
 
-对 `repo.json` 的每个 `versions[0].localizedDescription` 与当前 GitHub Release
-Body 重新清洗后的结果逐字比较（2026-12-09 21:06 UTC+8）：
+对 `repo.json` 的每个 `versions[0].localizedDescription`、应用级
+`versionDescription` 与当前 GitHub Release Body 重新清洗后的结果逐字比较
+（2026-12-09 21:15 UTC+8）：
 
 | 应用 | Release Body 字符数 | JSON 更新日志字符数 | 完全一致 | Markdown |
 | --- | ---: | ---: | --- | --- |
@@ -120,6 +121,8 @@ Body 重新清洗后的结果逐字比较（2026-12-09 21:06 UTC+8）：
 
 字符数差异来自换行规范化、HTML 包裹标签（如 `<details>`）和不可见字符清理，
 正文内容没有被截断。JSON 中仍保留 Markdown 标题、列表、链接和代码块。
+`versionDescription` 与 `versions[0].localizedDescription` 内容完全一致；KSign 的
+`ASRepository.App` 模型同时提供这两个字段，避免不同版本只读取其中一个。
 
 空 Body 的默认值为 `此版本暂无更新日志。`，由单元测试
 `test_empty_release_notes_have_default` 覆盖，应用仍会正常进入软件源。
