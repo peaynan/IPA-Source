@@ -157,7 +157,13 @@ https://raw.githubusercontent.com/<你的用户名>/<仓库名>/main/repo.json
 - 有变化时自动产生一次 `chore(source): update ...` 提交；
 - 没有变化时正常结束，不提交。
 
-之后每 30 分钟自动检查一次，也可以随时手动触发。
+之后每 30 分钟自动检查一次（UTC `27,57`，避开最拥堵的整点/半点），也可以随时
+手动触发。
+
+> GitHub 对**新建仓库**的 `schedule` 注册可能有较长延迟。若 Actions 中长时间看不到
+> `schedule` 触发的运行，打开 **Actions → KSign scheduled update → Run workflow**
+> 一次；该工作流会通过 `GITHUB_TOKEN` 触发 `Update KSign source`，并帮助 GitHub
+> 注册定时器。之后调度器会按 UTC `27,57` 自动运行。
 
 ---
 
@@ -537,7 +543,8 @@ python scripts/verify_latest.py \
 KSign-IPA-Source/
 ├── .github/
 │   └── workflows/
-│       ├── update.yml            # 每 30 分钟 / 手动 / 配置变更
+│       ├── update.yml            # 手动 / 配置变更 / 被调度器调用
+│       ├── bootstrap-schedule.yml # 每 30 分钟调度器（可手动运行激活）
 │       └── ksign-compat.yml      # 手动/兼容代码变更，用 KSign 原版模型验证
 ├── config/
 │   └── apps.json                 # 唯一需要维护的文件
@@ -571,7 +578,8 @@ KSign-IPA-Source/
 - 不验证 Apple 代码签名；本项目只负责“找到并描述”IPA。
 - 不保证上游 IPA 一定能被 KSign 签名/安装；证书、描述文件、设备兼容性由用户负责。
 - GitHub Raw 有 CDN 缓存，提交后可能需要几十秒到几分钟才能看到新内容。
-- 定时工作流可能被 GitHub 延迟；需要立即更新时请手动触发。
+- 定时工作流可能被 GitHub 延迟；需要立即更新时请手动触发。新建仓库的
+  `schedule` 可能长时间未注册，可先运行一次 **KSign scheduled update**。
 - GitHub 可能在仓库连续 60 天没有提交后暂停定时工作流。本项目遵守“无变化不产生
   无意义提交”，因此没有加心跳提交；遇到暂停时手动运行一次或做任意一次提交即可恢复。
 - 当前开发/部署环境没有 iOS 设备，**KSign 设备端 UI 导入尚未执行**。已完成
