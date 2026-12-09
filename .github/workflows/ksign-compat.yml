@@ -15,11 +15,10 @@ permissions:
 
 concurrency:
   group: ksign-compat
-  cancel-in-progress: true
 
 jobs:
   decode:
-    runs-on: macos-14
+    runs-on: macos-latest
     timeout-minutes: 25
     steps:
       - name: Checkout
