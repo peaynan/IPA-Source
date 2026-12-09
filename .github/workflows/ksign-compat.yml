@@ -1,8 +1,9 @@
 name: KSign decoder compatibility
 
-# Manual check that uses KSign v1.6's own AltSourceKit decoder against the
-# published raw repo.json.  This is a parser-level compatibility test; the
-# actual iOS import still needs a device (see docs/TEST_REPORT.md).
+# Compiles KSign v1.6's exact ASRepository.swift model on Linux and decodes the
+# published repo.json.  Only `import SwiftUI` is stripped; a minimal Codable
+# Color shim is supplied.  A macOS runner job is not required for this
+# parser-level check.  A real device import remains a manual acceptance step.
 on:
   workflow_dispatch:
   push:
@@ -13,24 +14,36 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: ksign-compat
-
 jobs:
   decode:
-    runs-on: macos-latest
-    timeout-minutes: 25
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Fetch KSign v1.6 and its AltSourceKit
+      - name: Set up Swift
+        uses: swift-actions/setup-swift@v2
+        with:
+          swift-version: "6.0"
+
+      - name: Fetch KSign v1.6 ASRepository model
         run: |
           set -euo pipefail
-          git clone --depth 1 --branch v1.6 https://github.com/Nyasami/Ksign.git ksign
-          git -C ksign submodule update --init --depth 1 AltSourceKit
+          curl -fsSL \
+            "https://raw.githubusercontent.com/Nyasami/Ksign/v1.6/AltSourceKit/Sources/AltSourceKit/Models/ASRepository.swift" \
+            -o compat/linux/ASRepository.swift
+          python3 compat/prepare_ksign_linux.py compat/linux/ASRepository.swift
+          swiftc --version
 
-      - name: Decode published source with KSign's decoder
-        env:
-          SOURCE_URL: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.ref_name }}/repo.json?compat=${{ github.run_id }}
-        run: swift run --package-path compat KSignCompat "$SOURCE_URL"
+      - name: Compile exact KSign decoder model
+        run: |
+          set -euo pipefail
+          swiftc -O \
+            -o compat/ksign_decode \
+            compat/linux/main.swift \
+            compat/linux/ASRepository.swift \
+            compat/linux/ColorShim.swift
+
+      - name: Decode generated source
+        run: ./compat/ksign_decode repo.json
