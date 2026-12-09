@@ -16,7 +16,8 @@ permissions:
 
 jobs:
   decode:
-    runs-on: ubuntu-latest
+    # ubuntu-latest moved to 26.04, which setup-swift@v2 does not support yet.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - name: Checkout
