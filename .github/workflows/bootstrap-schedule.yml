@@ -1,10 +1,13 @@
-name: Bootstrap scheduled update
+name: KSign scheduled update
 
 # GitHub sometimes does not register a schedule for a brand-new repository
-# until the workflow has been dispatched at least once.  This one-shot helper
+# until the workflow has been dispatched at least once.  This scheduler
 # dispatches "Update KSign source" through the repository GITHUB_TOKEN, which
 # is allowed to create workflow_dispatch runs when actions:write is granted.
 on:
+  schedule:
+    # Every 30 minutes (UTC), offset from the congested :00/:30 slots.
+    - cron: "27,57 * * * *"
   push:
     paths:
       - ".github/workflows/bootstrap-schedule.yml"
