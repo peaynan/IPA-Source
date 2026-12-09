@@ -284,7 +284,30 @@ source=... id=com.peaynan.ksign-ipa-source apps=10
 
 ---
 
-## 7. 已知限制
+## 7. 定时调度诊断（2026-12-10）
+
+检查 GitHub Actions 运行历史：
+
+- 14 次运行全部是 `push` 事件，`schedule` 事件为 **0**；
+- `Update KSign source` 工作流状态为 `active`，默认分支为 `main`；
+- cron 从 `*/30` 改为避开整点的 `23,53`，仍无 `schedule`；临时 5 分钟调度、
+  纯 `schedule` 探针也没有触发；
+- 通过 `GITHUB_TOKEN` 成功触发 `workflow_dispatch`，证明工作流本身和权限正常。
+
+结论：这是 GitHub 对**新建仓库**的 `schedule` 注册/派发延迟，不是 YAML 或业务代码
+错误。已做两项兼容措施：
+
+1. 将调度独立到 `KSign scheduled update`（`bootstrap-schedule.yml`），避免编辑
+   主工作流导致 schedule 注册失效；
+2. 提供 `workflow_dispatch` 手动激活入口。用户在 Actions 页面运行一次
+   **KSign scheduled update**，即可立即触发一次更新，并帮助 GitHub 注册定时器。
+
+GitHub 原生 schedule 的实际触发仍需平台侧注册完成；在注册完成前，可手动运行
+`Update KSign source` 或 `KSign scheduled update`。这不影响软件源内容和更新日志。
+
+---
+
+## 8. 已知限制
 
 - 不验证 Apple 代码签名；只分发未签名 IPA。
 - 不解析 `Assets.car`，只支持 IPA 内可直接读取的 PNG（含 CgBI）；否则回退。
