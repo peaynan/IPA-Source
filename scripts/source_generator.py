@@ -38,6 +38,7 @@ DEFAULT_SOURCE_DESCRIPTION = (
     "定时刷新，无需服务器和数据库。"
 )
 DEFAULT_TINT = "3C94FC"
+DEFAULT_RELEASE_NOTES = "此版本暂无更新日志。"
 _HEX_COLOR = re.compile(r"^[0-9A-Fa-f]{6}$")
 _TINTS = (
     "3C94FC",
@@ -239,7 +240,16 @@ def _release_date(release: Release) -> str:
     )
 
 
-def clean_release_notes(body: str, *, repo_slug: str, release_url: str) -> str:
+def clean_release_notes(body: str) -> str:
+    """Return the Release body as KSign changelog text.
+
+    The body is already available on the ``Release`` object fetched for the
+    version check, so no extra GitHub API request is made.  Markdown headings,
+    lists, links and code blocks are kept; only line endings, invisible control
+    characters and HTML wrappers (such as ``<details>``) are normalized.
+    Long release notes are not truncated — KSign can display the full text.
+    """
+
     text = (body or "").replace("\r\n", "\n").replace("\r", "\n")
     text = re.sub(r"(?is)<(script|style|svg).*?</\1>", "", text)
     text = re.sub(r"(?i)<br\s*/?>", "\n", text)
@@ -253,12 +263,7 @@ def clean_release_notes(body: str, *, repo_slug: str, release_url: str) -> str:
     text = "\n".join(lines)
     text = re.sub(r"\n{3,}", "\n\n", text).strip()
     if not text:
-        text = (
-            f"该版本由 GitHub 仓库 {repo_slug} 的最新正式 Release 自动生成。\n\n"
-            f"Release: {release_url}"
-        )
-    if len(text) > 6000:
-        text = text[:6000].rstrip() + "\n\n……（更新说明过长，已截断）"
+        return DEFAULT_RELEASE_NOTES
     return text
 
 
@@ -286,11 +291,9 @@ def build_app_entry(
     if sha256_hex and not re.fullmatch(r"[0-9a-f]{64}", sha256_hex):
         raise SourceGenerationError("invalid SHA-256 digest")
 
-    notes = clean_release_notes(
-        release.body,
-        repo_slug=config.repository,
-        release_url=release.html_url,
-    )
+    # ``release.body`` comes from the same /releases/latest response used to
+    # select the IPA; this must not trigger a second API request.
+    notes = clean_release_notes(release.body)
     name = (config.name or parsed.display_name).strip()
     if not name:
         raise SourceGenerationError(f"{config.repository}: app name is empty")

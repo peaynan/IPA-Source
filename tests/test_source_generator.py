@@ -9,6 +9,7 @@ from unittest.mock import patch
 from scripts.github_api import parse_repository
 from scripts.ipa_parser import parse_ipa
 from scripts.source_generator import (
+    DEFAULT_RELEASE_NOTES,
     AppConfig,
     SourceGenerationError,
     build_app_entry,
@@ -130,11 +131,14 @@ class AppBuildTests(TestCase):
             sha256_hex="a" * 64,
             size=100,
         )
-        self.assertIn("example/test", app["localizedDescription"])
-        self.assertTrue(app["localizedDescription"])
+        self.assertEqual(app["localizedDescription"], DEFAULT_RELEASE_NOTES)
+        self.assertEqual(
+            app["versions"][0]["localizedDescription"], DEFAULT_RELEASE_NOTES
+        )
 
-    def test_release_notes_are_capped(self):
-        release = make_release(body="x" * 9000)
+    def test_long_release_notes_are_not_truncated(self):
+        body = "## Long changelog\n\n" + ("- item\n" * 2000) + "\nFINAL-MARKER"
+        release = make_release(body=body)
         app = build_app_entry(
             config=self.config,
             parsed=self.parsed,
@@ -144,13 +148,26 @@ class AppBuildTests(TestCase):
             sha256_hex="a" * 64,
             size=100,
         )
-        self.assertLessEqual(len(app["localizedDescription"]), 6100)
+        self.assertGreater(len(app["localizedDescription"]), 9000)
+        self.assertTrue(app["localizedDescription"].endswith("FINAL-MARKER"))
+        self.assertEqual(
+            app["versions"][0]["localizedDescription"],
+            app["localizedDescription"],
+        )
 
-    def test_clean_notes_strips_html(self):
+    def test_markdown_format_is_preserved(self):
+        body = (
+            "## Heading\n\n"
+            "- first\n"
+            "- second\n\n"
+            "[link](https://example.com)\n\n"
+            "```\ncode()\n```"
+        )
+        self.assertEqual(clean_release_notes(body), body)
+
+    def test_clean_notes_strips_html_wrappers(self):
         notes = clean_release_notes(
             "<p>Hello <b>world</b></p><script>bad()</script><br>line",
-            repo_slug="a/b",
-            release_url="https://example.com",
         )
         self.assertIn("Hello world", notes)
         self.assertIn("line", notes)

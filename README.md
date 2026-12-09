@@ -196,7 +196,8 @@ https://raw.githubusercontent.com/<你的用户名>/<仓库名>/main/repo.json
 | `developerName` | 否 | 自定义开发者名；默认使用仓库 owner |
 
 **不需要也不允许**填写版本号、IPA 下载地址、Bundle ID 或 Release Tag。
-版本和 Bundle ID 必须以 IPA 内的 `Info.plist` 为准。
+版本和 Bundle ID 必须以 IPA 内的 `Info.plist` 为准。更新日志自动取自该版本
+Release 的 Body，不需要在配置里填写。
 
 保存后，`push` 修改 `config/apps.json` 会自动触发工作流。第一次添加时如果仓库
 没有正式 Release、没有 IPA、IPA 无法解析，该应用会被记录为失败并跳过；已有应用
@@ -395,7 +396,12 @@ AltStore / SideStore 的常见字段。
   与 `versions[0]` 完全一致。
 - `repository` 是未知扩展字段，KSign/AltStore 解码器会忽略；它用于更新失败时把旧
   记录准确映射回配置中的仓库。
-- `localizedDescription` 优先使用 Release Notes；为空时生成包含仓库地址的默认描述。
+- `versions[].localizedDescription` 直接使用最新正式 Release 的 Body 作为更新日志；
+  `localizedDescription` 也写同一份内容，兼容只读应用级字段的旧客户端。
+- Release Body 来自生成版本时已经获取的 `/releases/latest` 响应，**不会额外请求
+  GitHub API**。Markdown 标题、列表、链接、代码块和正文完整保留；仅规范化换行、
+  不可见控制字符和 HTML 包裹标签，不设 6000 字截断。
+- Release Body 为空时写 `此版本暂无更新日志。`，不会让应用生成失败。
 - `CFBundleDisplayName` 为空时回退 `CFBundleName`；两者都为空则本次更新失败。
 - 重复 Bundle ID 会被检测并记录错误，后出现的应用被丢弃，不会静默覆盖。
 - 每个应用只写一个 `versions` 元素，不保留历史版本。

@@ -13,11 +13,12 @@
 
 | 项目 | 结果 |
 | --- | --- |
-| 自动化单元/集成测试 | **60 项全部通过** |
+| 自动化单元/集成测试 | **61 项全部通过** |
 | 真实 GitHub API Release 获取 | 10/10 成功 |
 | 真实 IPA 下载、ZIP CRC、Info.plist 解析 | 10/10 成功 |
 | 图标提取 | 9/10 从 IPA 提取；1 个回退到 GitHub 仓库图标 |
 | 生成 JSON 字段校验 | 通过（根目录与 `public/` 镜像一致） |
+| 更新日志 `versions[].localizedDescription` | 10/10 与 Release Body 清洗结果完全一致，Markdown 保留 |
 | GitHub latest 下载别名 | 文件名稳定时可用；文件名变化后旧名 404（见第 4 节） |
 | 无变化重复生成 | 第二次运行 `changed=false`，无新提交 |
 | 单应用失败保护 | 通过（保留旧版本，其他应用继续） |
@@ -37,7 +38,7 @@ python -m unittest discover -v
 结果：
 
 ```text
-Ran 60 tests in 1.503s
+Ran 61 tests in 1.870s
 
 OK
 ```
@@ -60,6 +61,7 @@ OK
 | 12 | latest 下载别名 | `scripts/verify_latest.py` 真实网络测试（第 4 节） |
 | 13 | Raw URL 实际访问 | 部署后请求（第 5 节） |
 | 14 | KSign 兼容 | 严格 schema + KSign v1.6 `ASRepository` 原版模型解码 CI（第 6 节） |
+| 15 | 更新日志 | Release Body 写入 `versions[].localizedDescription`；空 Body 默认文本；长 Markdown 不截断；无第二次 API 请求 |
 
 本地生成两次的输出：
 
@@ -97,6 +99,30 @@ OK
   实现中加入了 CgBI 解码（raw deflate + BGRA + 预乘 alpha）。
 - HaKa Comic 的 IPA 只有 `Assets.car`，没有可直接读取的 PNG，按降级链使用
   GitHub 仓库 owner 头像；不会因此让整个应用更新失败。
+
+### 3.1 更新日志字段验证
+
+对 `repo.json` 的每个 `versions[0].localizedDescription` 与当前 GitHub Release
+Body 重新清洗后的结果逐字比较（2026-12-09 21:06 UTC+8）：
+
+| 应用 | Release Body 字符数 | JSON 更新日志字符数 | 完全一致 | Markdown |
+| --- | ---: | ---: | --- | --- |
+| 轻哩 LiLite | 1,355 | 1,354 | 是 | 标题/列表 |
+| 知乎-- | 1,202 | 1,185 | 是 | 标题/列表/链接 |
+| Bangumi 番组计划 | 440 | 425 | 是 | 链接/列表 |
+| EhPanda | 5,359 | 5,153 | 是 | 标题/列表 |
+| 哗咔漫画 HaKa Comic | 69 | 69 | 是 | 列表 |
+| JHenTai | 116 | 112 | 是 | 列表 |
+| MeloX | 4,449 | 4,448 | 是 | 标题/列表 |
+| Simple Live | 3,921 | 3,810 | 是 | 标题/列表 |
+| PiliNara | 3,099 | 3,098 | 是 | 标题/列表 |
+| Ksign | 1,688 | 1,664 | 是 | 正文/段落 |
+
+字符数差异来自换行规范化、HTML 包裹标签（如 `<details>`）和不可见字符清理，
+正文内容没有被截断。JSON 中仍保留 Markdown 标题、列表、链接和代码块。
+
+空 Body 的默认值为 `此版本暂无更新日志。`，由单元测试
+`test_empty_release_notes_have_default` 覆盖，应用仍会正常进入软件源。
 
 ---
 

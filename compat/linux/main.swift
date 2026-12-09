@@ -22,7 +22,8 @@ do {
         let version = app.currentAppVersion?.version ?? app.version ?? "?"
         let bundle = app.id ?? "?"
         let download = app.currentDownloadUrl?.absoluteString ?? "(none)"
-        print("- \(app.currentName) | \(bundle) | v\(version) | \(download)")
+        let changelog = app.currentAppVersion?.localizedDescription ?? "(none)"
+        print("- \(app.currentName) | \(bundle) | v\(version) | changelog=\(changelog.count) chars | \(download)")
     }
 } catch {
     FileHandle.standardError.write(Data("KSign decoder FAILED: \(error)\n".utf8))
