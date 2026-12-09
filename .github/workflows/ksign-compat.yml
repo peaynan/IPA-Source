@@ -5,6 +5,10 @@ name: KSign decoder compatibility
 # actual iOS import still needs a device (see docs/TEST_REPORT.md).
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/ksign-compat.yml"
+      - "compat/**"
 
 permissions:
   contents: read
