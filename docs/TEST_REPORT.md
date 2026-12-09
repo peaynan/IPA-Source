@@ -59,7 +59,7 @@ OK
 | 11 | 单应用失败保护 | API 失败时保留旧 `0.9.0` 版本；另一个应用仍正常更新 |
 | 12 | latest 下载别名 | `scripts/verify_latest.py` 真实网络测试（第 4 节） |
 | 13 | Raw URL 实际访问 | 部署后请求（第 5 节） |
-| 14 | KSign 兼容 | 严格 schema + KSign v1.6 `AltSourceKit` 解码器 CI（第 6 节） |
+| 14 | KSign 兼容 | 严格 schema + KSign v1.6 `ASRepository` 原版模型解码 CI（第 6 节） |
 
 本地生成两次的输出：
 
