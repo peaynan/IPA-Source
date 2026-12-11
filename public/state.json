@@ -3,12 +3,12 @@
   "apps": {
     "liuliuya2333/LiLite": {
       "bundleIdentifier": "com.liuliuya.PiliNative",
-      "releaseId": 475627598,
-      "releaseTag": "v1.0.70",
-      "assetId": 856634730,
-      "assetName": "LiLite-1.0.70-unsigned.ipa",
-      "sha256": "986b1900a450bb8b4cf252087a2733c22a8617c7130cddf0c4783c823d2d24c6",
-      "size": 37697627,
+      "releaseId": 478340773,
+      "releaseTag": "v1.0.72",
+      "assetId": 865826545,
+      "assetName": "LiLite-1.0.72-unsigned.ipa",
+      "sha256": "3ba0873fff66181e6f18d4709edc71df1e818b103e6b4555cc69a3552ef83617",
+      "size": 38264595,
       "iconSource": "ipa"
     },
     "huamurui/zhihu-minus-minus": {
