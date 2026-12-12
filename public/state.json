@@ -3,12 +3,12 @@
   "apps": {
     "liuliuya2333/LiLite": {
       "bundleIdentifier": "com.liuliuya.PiliNative",
-      "releaseId": 478340773,
-      "releaseTag": "v1.0.72",
-      "assetId": 865826545,
-      "assetName": "LiLite-1.0.72-unsigned.ipa",
-      "sha256": "3ba0873fff66181e6f18d4709edc71df1e818b103e6b4555cc69a3552ef83617",
-      "size": 38264595,
+      "releaseId": 479263051,
+      "releaseTag": "v1.0.74",
+      "assetId": 869128831,
+      "assetName": "LiLite-1.0.74-unsigned.ipa",
+      "sha256": "dc17c18d1a70ce02778c7c4cb4e5241692debdb73f35d1325425d459b710ae45",
+      "size": 38807774,
       "iconSource": "ipa"
     },
     "huamurui/zhihu-minus-minus": {
@@ -63,12 +63,12 @@
     },
     "youshen2/MeloX": {
       "bundleIdentifier": "moye.MeloX",
-      "releaseId": 470310459,
-      "releaseTag": "v1.6.0",
-      "assetId": 836633403,
+      "releaseId": 479268153,
+      "releaseTag": "v1.6.1",
+      "assetId": 869155596,
       "assetName": "MeloX-iOS-no-watch-unsigned.ipa",
-      "sha256": "cb554b1d13b1c0b34eefb7db00e0ddea47e56a8e1e090224c16391dd92e296ac",
-      "size": 29832862,
+      "sha256": "eb9dcc70948ccb0f457887b854d28cc397617991e26d65570e629303d26c4ef0",
+      "size": 29975508,
       "iconSource": "ipa"
     },
     "June6699/dart_simple_live": {
