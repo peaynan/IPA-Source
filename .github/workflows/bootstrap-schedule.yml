@@ -6,8 +6,10 @@ name: KSign scheduled update
 # run then triggers "Update KSign source".  Scheduled runs do the same.
 on:
   schedule:
-    # Every 30 minutes (UTC), offset from the congested :00/:30 slots.
-    - cron: "27,57 * * * *"
+    # Every 8 hours (UTC) at :17, offset from the congested top of the hour.
+    # GitHub's scheduler is best-effort, especially for new/low-traffic repos,
+    # so the actual interval can be longer than 8 hours.
+    - cron: "17 */8 * * *"
   push:
     paths:
       - ".github/workflows/bootstrap-schedule.yml"

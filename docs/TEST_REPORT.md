@@ -302,8 +302,22 @@ source=... id=com.peaynan.ksign-ipa-source apps=10
 2. 提供 `workflow_dispatch` 手动激活入口。用户在 Actions 页面运行一次
    **KSign scheduled update**，即可立即触发一次更新，并帮助 GitHub 注册定时器。
 
-GitHub 原生 schedule 的实际触发仍需平台侧注册完成；在注册完成前，可手动运行
-`Update KSign source` 或 `KSign scheduled update`。这不影响软件源内容和更新日志。
+### 2026-12-15 实测与调整
+
+调度器注册后，2026-12-10 至 2026-12-14 实际只收到 **7 次** `schedule` 事件
+（平均约 15 小时一次），说明 GitHub 对新仓库的调度限流长期存在，而不是只延迟
+注册。期间 `Update KSign source` 全部成功，但 LiLite v1.0.77 发布后源仍停留在
+v1.0.76，直到手动刷新才更新。
+
+按用户要求，调度周期改为 **每 8 小时**：
+
+```yaml
+- cron: "17 */8 * * *"   # UTC 00:17 / 08:17 / 16:17
+```
+
+即北京时间约 00:17 / 08:17 / 16:17。GitHub 仍可能把实际触发时间推迟到 8 小时
+以后；需要立即更新时手动运行 `Update KSign source` 或 `KSign scheduled update`。
+这不影响软件源内容和更新日志。
 
 ---
 
