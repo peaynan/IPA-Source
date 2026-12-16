@@ -3,22 +3,22 @@
   "apps": {
     "liuliuya2333/LiLite": {
       "bundleIdentifier": "com.liuliuya.PiliNative",
-      "releaseId": 483737142,
-      "releaseTag": "v1.0.79",
-      "assetId": 886666413,
-      "assetName": "LiLite-1.0.79-unsigned.ipa",
-      "sha256": "3f2b1c18537a574b636ede84e45cba126fe788663f9d480d52e2569992983ed5",
-      "size": 40071096,
+      "releaseId": 484546949,
+      "releaseTag": "v1.0.80",
+      "assetId": 889698696,
+      "assetName": "LiLite-1.0.80-unsigned.ipa",
+      "sha256": "0ae28fb5d6458609dd706dce1f5f94cb17aa45be7c43dd407ad3ff0ff92296af",
+      "size": 40195621,
       "iconSource": "ipa"
     },
     "huamurui/zhihu-minus-minus": {
       "bundleIdentifier": "com.huamurui.ZhihuMinusMinus",
-      "releaseId": 482762996,
-      "releaseTag": "v0.10.2",
-      "assetId": 883641380,
-      "assetName": "zhihu-minus-minus-v0.10.2-unsigned.ipa",
-      "sha256": "a9181e80bddff3a8f0cd2ac384ef25e6e8e2634fab6a86416fc075881f4cf777",
-      "size": 14945592,
+      "releaseId": 484855094,
+      "releaseTag": "v0.10.3",
+      "assetId": 890635290,
+      "assetName": "zhihu-minus-minus-v0.10.3-unsigned.ipa",
+      "sha256": "8315aa449f9412fc38cfc49851e5d87963dfca7787908301a031b2eb9ca73160",
+      "size": 15361147,
       "iconSource": "ipa"
     },
     "czy0729/Bangumi": {
