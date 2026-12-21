@@ -73,12 +73,12 @@
     },
     "June6699/dart_simple_live": {
       "bundleIdentifier": "com.xycz.simple-live",
-      "releaseId": 462232461,
-      "releaseTag": "v1.13.4",
-      "assetId": 808618185,
-      "assetName": "ios_no_sign.ipa",
-      "sha256": "3845b1a451e8f240428a58e9766c918c01c25bda5c6ab8a5c15d7451887879b8",
-      "size": 31996317,
+      "releaseId": 490821100,
+      "releaseTag": "v1.13.5",
+      "assetId": 914501137,
+      "assetName": "SimpleLive-iOS-v1.13.5-unsigned.ipa",
+      "sha256": "88945116beaa6e9d569a491291c64c7c30ba03f4ff6539328f3ff9cae174461d",
+      "size": 35420463,
       "iconSource": "ipa"
     },
     "Starfallan/PiliNara": {
