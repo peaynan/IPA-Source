@@ -83,12 +83,12 @@
     },
     "Starfallan/PiliNara": {
       "bundleIdentifier": "com.example.pilinara",
-      "releaseId": 474718778,
-      "releaseTag": "2.2.1",
-      "assetId": 853873721,
-      "assetName": "PiliNara_ios_2.2.1+6286.ipa",
-      "sha256": "1f237392d987d599e013705c26f1208c22ab2f9b9b9e76a9dceac76482ea91a1",
-      "size": 26751816,
+      "releaseId": 495655430,
+      "releaseTag": "2.2.2",
+      "assetId": 932512526,
+      "assetName": "PiliNara_ios_2.2.2+6344.ipa",
+      "sha256": "c223738f1a852d75288bf8428e071b2d079d94ff66d76dd3208b8ed43ee26c13",
+      "size": 26864765,
       "iconSource": "ipa"
     },
     "Nyasami/Ksign": {
